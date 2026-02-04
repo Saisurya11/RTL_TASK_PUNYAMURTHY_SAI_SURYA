@@ -1,0 +1,31 @@
+`define DATA_WIDTH 32
+
+module pipeline_register (clk, rst, in_data, in_valid, in_ready, out_data, out_valid, out_enable);
+    input logic clk,rst,in_valid,out_enable;
+    output logic in_ready, out_valid;
+    input  logic [`DATA_WIDTH-1:0] in_data;
+    output logic [`DATA_WIDTH-1:0] out_data;
+    logic full_q;
+    logic in_ready;
+    assign in_ready = !full_q || out_enable;
+
+    always_ff @(posedge clk or posedge rst) begin
+        if (rst) begin
+            full_q   <= 1'b0;
+            out_data <= '0;
+        end else begin
+            if (in_valid && in_ready) begin
+                full_q <= 1'b1;
+            end else if (out_enable) begin
+                full_q <= 1'b0;
+            end
+
+            if (in_valid && in_ready) begin
+                out_data <= in_data;
+            end
+        end
+    end
+
+    assign out_valid = full_q;
+
+endmodule
